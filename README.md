@@ -12,7 +12,7 @@ You enter your assumptions in the sidebar and press "Run Simulation". The app si
 - balance and withdrawals over time, every simulated path plus the average, in today's or nominal dollars
 - a table of yearly contributions, nominal and in today's dollars
 - two deterministic tables for a withdrawal (a constant nominal amount and what it is worth in today's dollars, and an inflation-indexed amount with its nominal value, using the mean inflation input)
-- summary statistics in both today's and nominal dollars (mean, median, 95% and 90% intervals) and the share of simulations that end with a negative balance
+- summary statistics in both today's and nominal dollars (mean, median and 95% interval for the average monthly withdrawal and for the balances; the balances also get a 90% interval) and the share of simulations that end with a negative balance
 
 ## Modelling assumptions
 
@@ -25,6 +25,7 @@ All of this is what the code in `simulatePortfolio.cpp` does. Inputs are annual 
 - **Withdrawals** start the month after the contribution years end. Two modes:
   - *Fixed dollar amount:* the amount you enter is in today's dollars (start of the simulation). Each month the nominal withdrawal is that amount times the cumulative inflation index, so its real value stays constant.
   - *Percentage of balance:* the previous nominal balance times `annual rate / 12`.
+- **Horizon:** each path holds (contribution years + retirement years) x 12 monthly values, and the first one is the starting balance. So there are contribution years x 12 months of contributions, followed by retirement years x 12 - 1 months of withdrawals.
 - **Reported results:** the sidebar switch chooses whether charts (histograms, balance and withdrawal paths) are drawn in today's dollars or in nominal dollars, and every title and axis says which. The text statistics always show both. The average monthly withdrawal is the per-path mean over the withdrawal months only.
 - **Tables:** the contribution and withdrawal tables are deterministic and use the mean inflation input, not the random draws, with real amounts expressed in today's dollars (deflated from the start of the simulation).
 - **Randomness:** no seed is set, so each run differs. Call `set.seed()` in R before launching if you need repeatable results.
@@ -32,6 +33,7 @@ All of this is what the code in `simulatePortfolio.cpp` does. Inputs are annual 
 ## Known limitations
 
 - No taxes, fees, sequence-of-returns modelling beyond independent draws, fat tails, mean reversion, social security or other income.
+- The app refuses to run with a negative mean return or a negative mean inflation, so those scenarios cannot be simulated from the interface.
 
 ## Requirements
 
@@ -59,6 +61,7 @@ The C++ code is compiled the first time the app starts.
 |------|---------|
 | `app.R` | The Shiny app (UI, server, plotting and table helpers) |
 | `simulatePortfolio.cpp` | Rcpp simulation engine used by the app |
+| `Retirement Monte Carlo Simulation.Rproj` | RStudio project file |
 
 ## License
 
